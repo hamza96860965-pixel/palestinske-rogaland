@@ -6091,7 +6091,25 @@ for(var key in sections){var btn=document.getElementById(sections[key]);var vis=
 document.getElementById("visNews").value=appData.visibility.news||"all";document.getElementById("visFinance").value=appData.visibility.finance||"all";document.getElementById("visMap").value=appData.visibility.map||"all";document.getElementById("visInvitation").value=appData.visibility.invitation||"all";document.getElementById("visConfInvite").value=appData.visibility.confInvite||"all";document.getElementById("visReports").value=appData.visibility.reports||"all";document.getElementById("visBylaws").value=appData.visibility.bylaws||"all";document.getElementById("visVoting").value=appData.visibility.voting||"all";
 if(isAdmin){document.getElementById("btnFindCenter").classList.remove("hidden");document.getElementById("mapAdminStats").classList.remove("hidden");document.getElementById("btnEditBylaws").classList.remove("hidden");}else{document.getElementById("btnFindCenter").classList.add("hidden");document.getElementById("mapAdminStats").classList.add("hidden");document.getElementById("centerInfo").classList.remove("show");document.getElementById("btnEditBylaws").classList.add("hidden");}
 }
-window.goTo=function(p){var bs=document.querySelectorAll(".nav-btn");for(var i=0;i<bs.length;i++)bs[i].classList.remove("active");var b=document.getElementById("btn"+p.charAt(0).toUpperCase()+p.slice(1));if(b)b.classList.add("active");var ps=document.querySelectorAll(".page");for(var j=0;j<ps.length;j++)ps[j].classList.remove("active");var pg=document.getElementById("page"+p.charAt(0).toUpperCase()+p.slice(1));if(pg)pg.classList.add("active");if(p==="map"&&!myMap)setTimeout(initMap,300);if(p==="members")loadMembers();if(p==="manageTx")loadAdminTx();if(p==="manageNews")loadAdminNews();document.getElementById("sidebar").classList.remove("open");localStorage.setItem('currentPage',p);}
+window.goTo = function(p){
+    var pageName = p.charAt(0).toUpperCase() + p.slice(1);
+    document.querySelectorAll(".nav-btn, .page").forEach(function(element){
+        element.classList.remove("active");
+    });
+    var button = document.getElementById("btn" + pageName);
+    if(button) button.classList.add("active");
+    var page = document.getElementById("page" + pageName);
+    if(page) page.classList.add("active");
+
+    if(p === "map" && !myMap) setTimeout(initMap, 300);
+    if(p === "members") loadMembers();
+    if(p === "manageTx") loadAdminTx();
+    if(p === "manageNews") loadAdminNews();
+    if(p === "donate") loadDonatePage();
+
+    document.getElementById("sidebar").classList.remove("open");
+    localStorage.setItem('currentPage', p);
+};
 function loadLogo(){if(appData.logo){document.getElementById("logoContainer").innerHTML='<img src="'+appData.logo+'">';document.getElementById("invLogo").innerHTML='<img src="'+appData.logo+'">';}}
 function loadNews(){var g=document.getElementById("newsGrid");if(!g)return;g.innerHTML="";for(var i=0;i<appData.news.length;i++){var n=appData.news[i];var imgs=n.imgs||[];if(n.img&&imgs.length===0)imgs=[n.img];var galleryHtml='';if(imgs.length>0){var sliderId='newsSlider_'+i;galleryHtml='<div class="news-gallery-wrapper">';galleryHtml+='<div class="news-gallery-slider" id="'+sliderId+'">';for(var k=0;k<imgs.length;k++){galleryHtml+='<div class="news-gallery-slide"><img src="'+imgs[k]+'" onclick="showLightbox(\''+imgs[k]+'\')"></div>';}galleryHtml+='</div>';if(imgs.length>1){galleryHtml+='<button class="news-gallery-btn news-gallery-prev" onclick="slideNews(\''+sliderId+'\',-1)">❯</button>';galleryHtml+='<button class="news-gallery-btn news-gallery-next" onclick="slideNews(\''+sliderId+'\',1)">❮</button>';galleryHtml+='<div class="news-gallery-counter" id="'+sliderId+'_counter">'+imgs.length+' / 1</div>';galleryHtml+='<div class="news-gallery-dots" id="'+sliderId+'_dots">';for(var d=0;d<imgs.length;d++){galleryHtml+='<button class="news-gallery-dot'+(d===0?' active':'')+'" onclick="goToSlide(\''+sliderId+'\','+d+')"></button>';}galleryHtml+='</div>';}galleryHtml+='</div>';}var rawContent=tr(n,'content')||'';var newsTitle=tr(n,'title')||'';var isLong=rawContent.length>200;var truncId='newsTrunc_'+i;var fullId='newsFull_'+i;var textHtml='';if(isLong){textHtml='<div class="news-card-text" id="'+truncId+'">'+rawContent.substring(0,200)+'... <a href="javascript:void(0)" onclick="document.getElementById(\''+truncId+'\').style.display=\'none\';document.getElementById(\''+fullId+'\').style.display=\'block\';" style="color:var(--green);font-weight:700;cursor:pointer;">المزيد ←</a></div>';textHtml+='<div class="news-card-text" id="'+fullId+'" style="display:none;">'+rawContent+' <a href="javascript:void(0)" onclick="document.getElementById(\''+fullId+'\').style.display=\'none\';document.getElementById(\''+truncId+'\').style.display=\'block\';" style="color:var(--gold);font-weight:700;cursor:pointer;">← أقل</a></div>';}else{textHtml='<div class="news-card-text">'+rawContent+'</div>';}g.innerHTML+='<div class="news-card"><div class="news-card-body"><div class="news-card-date">'+fmtDate(n.date)+'</div><div class="news-card-title">'+newsTitle+'</div>'+textHtml+'</div>'+galleryHtml+'</div>';}renderHomeNews();}
 function loadAdminNews(){var l=document.getElementById("adminNewsList");l.innerHTML="";if(appData.news.length===0){l.innerHTML='<p style="color:var(--muted);text-align:center;">لا توجد أخبار</p>';return;}for(var i=0;i<appData.news.length;i++){var n=appData.news[i];var newsId=n.id||n._id;l.innerHTML+='<div class="member-item" data-newsid="'+newsId+'"><div class="member-info"><div class="member-name">'+n.title+'</div><div class="member-city">'+fmtDate(n.date)+'</div></div><div class="news-actions"><button class="btn btn-gray btn-sm news-edit-btn" data-newsid="'+newsId+'">✏️</button><button class="btn btn-red btn-sm news-delete-btn" data-newsid="'+newsId+'">🗑️</button></div></div>';}attachNewsListeners();}
@@ -10968,7 +10986,7 @@ document.getElementById('btnGallery').addEventListener('click',function(){goTo('
 document.getElementById('btnManageGallery').addEventListener('click',function(){goTo('manageGallery');loadAdminGallery();});
 
 // ═══ صفحة التبرع ═══
-document.getElementById('btnDonate').addEventListener('click',function(){goTo('donate');loadDonatePage();});
+document.getElementById('btnDonate').addEventListener('click',function(){goTo('donate');});
 document.getElementById('btnManageDonate').addEventListener('click',function(){goTo('manageDonate');loadDonateAdmin();});
 
 function _getDonateSettings(){
